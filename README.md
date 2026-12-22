@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="Gemini_Generated_Image_a9c80f45541717d2.jpeg" alt="TeachMate BD Logo" width="460" style="border-radius: 14px; max-width: 100%;" /> 
+<img src="Gemini_Generated_Image_a9c80f45541717d2.jpeg" alt="TeachMate BD Logo" width="460" style="border-radius: 14px; max-width: 100%;" />
+
+<br />
 
 ### **All-in-One Teacher Toolkit**
 
@@ -12,10 +14,9 @@
 [![Offline First](https://img.shields.io/badge/Storage-LocalStorage-0D5C43?style=for-the-badge&logo=databricks&logoColor=white)](#tech-stack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
-[Live Demo](#) · [Report Bug](#) · [Request Feature](#)
+[Live Demo](https://teachmatebd.netlify.app/) · [Report Bug](https://github.com/Cyan-Developer-Bangladesh/Teach-Mate-BD/issues) · [Request Feature](https://github.com/Cyan-Developer-Bangladesh/Teach-Mate-BD/issues/new)
 
 </div>
-
 ---
 
 ## ✨ Overview
