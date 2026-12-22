@@ -2,7 +2,6 @@
 
 <img src="Gemini_Generated_Image_a9c80f45541717d2.jpeg" alt="TeachMate BD Logo" width="460" style="border-radius: 14px; max-width: 100%;" /> 
 
-# TeachMate BD
 ### **All-in-One Teacher Toolkit**
 
 **A modern, responsive, offline-ready classroom & academic management web app built for teachers and coaching centers in Bangladesh — by Paradox Developers Bangladesh.**
