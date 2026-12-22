@@ -1,0 +1,33 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+
+/manifest.json
+  Cache-Control: no-cache, must-revalidate
+
+/sd.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/modules/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/downloads/teachmate-bd-complete.html
+  Content-Type: text/html; charset=utf-8
+  Content-Disposition: attachment; filename="teachmate-bd-complete.html"
+  Cache-Control: public, max-age=3600
+
+/TeachMateBD.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="TeachMateBD.apk"
+  Cache-Control: public, max-age=3600

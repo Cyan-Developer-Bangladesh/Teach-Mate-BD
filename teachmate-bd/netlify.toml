@@ -1,0 +1,102 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  AWS_LAMBDA_JS_RUNTIME = "nodejs22.x"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Serverless API routes (health check, standalone download)
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+  force = true
+
+# Static standalone bundle & embedded legacy modules must never fall back to index.html
+[[redirects]]
+  from = "/downloads/*"
+  to = "/downloads/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/sd.html"
+  to = "/sd.html"
+  status = 200
+
+[[redirects]]
+  from = "/modules/*"
+  to = "/modules/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/TeachMateBD.apk"
+  to = "/TeachMateBD.apk"
+  status = 200
+
+# SPA fallback for client-side routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Security headers across all routes (SAMEORIGIN allows embedded same-origin module iframes)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Immutable long-lived cache for hashed Vite build assets
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Always revalidate entry HTML, service worker, manifest, and standalone modules
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/sd.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/modules/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Serve the standalone single-file HTML bundle directly from Netlify CDN as a download
+[[headers]]
+  for = "/downloads/teachmate-bd-complete.html"
+  [headers.values]
+    Content-Type = "text/html; charset=utf-8"
+    Content-Disposition = "attachment; filename=\"teachmate-bd-complete.html\""
+    Cache-Control = "public, max-age=3600"
+
+# Serve the Android APK directly as a downloadable package
+[[headers]]
+  for = "/TeachMateBD.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=\"TeachMateBD.apk\""
+    Cache-Control = "public, max-age=3600"

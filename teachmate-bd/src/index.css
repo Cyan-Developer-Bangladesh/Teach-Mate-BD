@@ -1,0 +1,318 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-indigo-brand: #312e81;
+  --color-emerald-roster: #0d5c43;
+  --color-amber-brand: #f59e0b;
+}
+
+:root {
+  color-scheme: light;
+  --tm-canvas: #f8fafc;
+  --tm-surface: #ffffff;
+  --tm-subtle: #f1f5f9;
+  --tm-hover: #f8fafc;
+  --tm-border: #e2e8f0;
+  --tm-border-strong: #cbd5e1;
+  --tm-text: #0f172a;
+  --tm-text-secondary: #475569;
+  --tm-text-muted: #64748b;
+
+  /* Smart semantic accents inspired by Daily Lesson Tracker & Exam Duty Roster */
+  --tm-blue: #1d4ed8;
+  --tm-blue-bg: #eff6ff;
+  --tm-blue-border: #93c5fd;
+  --tm-red: #dc2626;
+  --tm-red-bg: #fef2f2;
+  --tm-red-border: #fca5a5;
+  --tm-amber: #b45309;
+  --tm-amber-bg: #fffbeb;
+  --tm-amber-border: #fcd34d;
+  --tm-emerald: #0d5c43;
+  --tm-emerald-bg: #ebf4f0;
+  --tm-emerald-border: #a7f3d0;
+
+  --tm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark {
+  color-scheme: dark;
+  --tm-canvas: #0b1120;
+  --tm-surface: #111827;
+  --tm-subtle: #1e293b;
+  --tm-hover: #172033;
+  --tm-border: #1f2937;
+  --tm-border-strong: #334155;
+  --tm-text: #f1f5f9;
+  --tm-text-secondary: #cbd5e1;
+  --tm-text-muted: #94a3b8;
+
+  --tm-blue: #60a5fa;
+  --tm-blue-bg: rgba(37, 99, 235, 0.14);
+  --tm-blue-border: rgba(96, 165, 250, 0.45);
+  --tm-red: #f87171;
+  --tm-red-bg: rgba(220, 38, 38, 0.14);
+  --tm-red-border: rgba(248, 113, 113, 0.45);
+  --tm-amber: #fbbf24;
+  --tm-amber-bg: rgba(217, 119, 6, 0.14);
+  --tm-amber-border: rgba(251, 191, 36, 0.42);
+  --tm-emerald: #34d399;
+  --tm-emerald-bg: rgba(16, 185, 129, 0.14);
+  --tm-emerald-border: rgba(52, 211, 153, 0.4);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--tm-canvas);
+    color: var(--tm-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button, a, select, input, textarea {
+    transition-timing-function: var(--tm-ease);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-surface {
+  background-color: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+}
+
+.tm-subtle {
+  background-color: var(--tm-subtle);
+  border: 1px solid var(--tm-border);
+}
+
+.tm-ease {
+  transition-timing-function: var(--tm-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.pdf-paper-surface,
+.pdf-paper-surface * {
+  color-scheme: light;
+}
+
+.pdf-paper-surface table {
+  border-collapse: collapse;
+  background-color: #ffffff;
+}
+
+.pdf-paper-surface td {
+  background-color: #ffffff;
+}
+
+/* Mobile overflow & tap polish */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Accessibility: Large Font & High-Contrast modes */
+html[data-large-font="true"] {
+  font-size: 115%;
+}
+
+html[data-high-contrast="true"] {
+  --tm-border: #64748b;
+  --tm-border-strong: #0f172a;
+  --tm-text-secondary: #0f172a;
+  --tm-text-muted: #1e293b;
+}
+
+html.dark[data-high-contrast="true"] {
+  --tm-border: #94a3b8;
+  --tm-border-strong: #f8fafc;
+  --tm-text-secondary: #f8fafc;
+  --tm-text-muted: #e2e8f0;
+}
+
+html[data-high-contrast="true"] button,
+html[data-high-contrast="true"] input,
+html[data-high-contrast="true"] select,
+html[data-high-contrast="true"] textarea {
+  border-color: var(--tm-border-strong);
+}
+
+/* Crisp A4 print stylesheet for Question Processor, Attendance, & Gradebook Merit Sheets */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-only-surface {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .qp-two-col {
+    column-count: 2 !important;
+    column-gap: 8mm !important;
+    column-rule: 0.75pt solid #94a3b8 !important;
+  }
+
+  .qp-block {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* When printing a modal sheet (Parent Summary Card), keep only that modal surface */
+  body.tm-printing-modal > * {
+    visibility: hidden !important;
+  }
+
+  body.tm-printing-modal .tm-print-modal-target,
+  body.tm-printing-modal .tm-print-modal-target * {
+    visibility: visible !important;
+  }
+
+  body.tm-printing-modal .tm-print-modal-target {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* When printing from the Word Processor / Free Editor, print only the A4 sheet across multiple pages */
+  body.tm-printing-free-editor > * {
+    visibility: hidden !important;
+  }
+
+  body.tm-printing-free-editor .free-editor-print-surface,
+  body.tm-printing-free-editor .free-editor-print-surface * {
+    visibility: visible !important;
+  }
+
+  body.tm-printing-free-editor .free-editor-print-surface {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* Free Word Processor surface polish (screen + print) */
+.free-editor-print-surface {
+  color-scheme: light;
+}
+
+.free-editor-print-surface .free-editor-content::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.free-editor-two-col {
+  column-count: 1;
+  column-gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .free-editor-two-col {
+    column-count: 2;
+    column-rule: 1px solid #cbd5e1;
+  }
+}
+
+@media print {
+  .free-editor-two-col {
+    column-count: 2 !important;
+    column-gap: 8mm !important;
+    column-rule: 0.75pt solid #94a3b8 !important;
+  }
+}
+
+/* Crisp keyboard focus ring for desktop navigation */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #312e81;
+  outline-offset: 2px;
+}
+
+html.dark :where(button, a, input, select, textarea):focus-visible {
+  outline-color: #818cf8;
+}

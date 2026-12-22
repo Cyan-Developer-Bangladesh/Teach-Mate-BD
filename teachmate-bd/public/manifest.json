@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "TeachMate BD",
+  "short_name": "TeachMate BD",
+  "description": "All-in-One Teacher Toolkit by Paradox Developers Bangladesh with Daily Lesson Tracker, Exam Duty Manager, Question Processor, Gradebook & Fee Tracker, and Classroom Tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#312E81",
+  "theme_color": "#312E81",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

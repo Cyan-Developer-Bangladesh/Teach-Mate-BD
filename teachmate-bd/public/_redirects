@@ -1,0 +1,6 @@
+/api/* /.netlify/functions/api/api/:splat 200!
+/downloads/* /downloads/:splat 200!
+/sd.html /sd.html 200!
+/modules/* /modules/:splat 200!
+/TeachMateBD.apk /TeachMateBD.apk 200
+/* /index.html 200

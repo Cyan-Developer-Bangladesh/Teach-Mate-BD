@@ -1,0 +1,6 @@
+{
+  "name": "TeachMate BD",
+  "description": "All-in-One Teacher Toolkit by Paradox Developers Bangladesh with Daily Lesson Tracker, Exam Duty Manager, Question Processor, Gradebook & Fee Tracker, and Classroom Tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

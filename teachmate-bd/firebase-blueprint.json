@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile and preferences summary for an authenticated, email-verified TeachMate BD teacher.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "institution": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^https://[^\\s]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "institution", "language", "theme", "createdAt", "updatedAt"]
+    },
+    "NamespaceDoc": {
+      "title": "NamespaceDoc",
+      "description": "Scoped teacher module state stored as a strictly validated native Firestore map under one of six namespaces.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namespace": {
+          "type": "string",
+          "enum": ["lessons", "attendance", "exam_duties", "questions", "grades_fees", "settings"]
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "enum": [1]
+        },
+        "payload": {
+          "type": "object",
+          "description": "Strictly key-allowlisted native Firestore map containing the namespace records."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "namespace", "schemaVersion", "payload", "updatedAt"]
+    },
+    "QuestionPaper": {
+      "title": "QuestionPaper",
+      "description": "Individual exam question paper draft scoped to a verified teacher UID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "className": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["1-col", "2-col"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["bn", "en"]
+        },
+        "paper": {
+          "type": "object",
+          "description": "Full structured question paper object with header and blocks."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "subject", "className", "layout", "language", "paper", "createdAt", "updatedAt"]
+    },
+    "AssistantChat": {
+      "title": "AssistantChat",
+      "description": "Private saved Gemini Assistant conversation thread scoped to a verified teacher UID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "moduleContext": {
+          "type": "string",
+          "enum": ["dashboard", "lessons", "exam_duties", "questions", "grades_fees", "tools", "account"]
+        },
+        "messages": {
+          "type": "array",
+          "maxItems": 80,
+          "description": "Chronological bounded array of user and assistant message objects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "moduleContext", "messages", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private teacher profile document, strictly verified-owner only with immutable email/uid/createdAt."
+    },
+    "/users/{userId}/namespaces/{namespaceId}": {
+      "schema": { "$ref": "NamespaceDoc" },
+      "description": "Six isolated toolkit namespaces per verified teacher with per-namespace payload schema validation."
+    },
+    "/users/{userId}/question_papers/{paperId}": {
+      "schema": { "$ref": "QuestionPaper" },
+      "description": "Individual saved exam question paper drafts scoped to the verified teacher."
+    },
+    "/users/{userId}/assistant_chats/{chatId}": {
+      "schema": { "$ref": "AssistantChat" },
+      "description": "Private Gemini Assistant conversation history scoped to the verified teacher."
+    }
+  }
+}

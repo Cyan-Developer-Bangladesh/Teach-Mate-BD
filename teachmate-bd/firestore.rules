@@ -1,0 +1,353 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny catch-all (Pillar 1 / Phase 4)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers (Phase 3) ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isAllowedNamespace(ns) {
+      return ns in ['lessons', 'attendance', 'exam_duties', 'questions', 'grades_fees', 'settings'];
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 200
+        && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidOptionalPhotoURL(data) {
+      return !('photoURL' in data)
+        || (
+          data.photoURL is string
+          && data.photoURL.size() >= 10
+          && data.photoURL.size() <= 500
+          && data.photoURL.matches('^https://[^\\s]+$')
+        );
+    }
+
+    // --- Strict Per-Namespace Payload Blueprints (Total Array Guarding + Anti-Bloat) ---
+    function isValidLessonsPayload(p) {
+      return p.keys().hasAll(['activeProfileId', 'profiles'])
+        && p.keys().hasOnly(['activeProfileId', 'profiles'])
+        && p.activeProfileId is string && p.activeProfileId.size() <= 128
+        && p.profiles is list && p.profiles.size() <= 100
+        && (p.profiles.size() == 0 || p.profiles[0] is map);
+    }
+
+    function isValidAttendancePayload(p) {
+      return p.keys().hasAll(['activeClassId', 'classes', 'students', 'records'])
+        && p.keys().hasOnly(['activeClassId', 'classes', 'students', 'records'])
+        && p.activeClassId is string && p.activeClassId.size() <= 128
+        && p.classes is list && p.classes.size() <= 100
+        && (p.classes.size() == 0 || p.classes[0] is map)
+        && p.students is list && p.students.size() <= 1500
+        && (p.students.size() == 0 || p.students[0] is map)
+        && p.records is map && p.records.size() <= 400;
+    }
+
+    function isValidExamDutiesPayload(p) {
+      return p.keys().hasAll([
+          'schemaVersion',
+          'appId',
+          'language',
+          'conflictPolicy',
+          'institution',
+          'activeExamId',
+          'exams',
+          'rooms',
+          'teachers',
+          'assignments',
+          'updatedAt'
+        ])
+        && p.keys().hasOnly([
+          'schemaVersion',
+          'appId',
+          'language',
+          'conflictPolicy',
+          'institution',
+          'activeExamId',
+          'exams',
+          'rooms',
+          'teachers',
+          'assignments',
+          'updatedAt'
+        ])
+        && p.schemaVersion is int && p.schemaVersion == 1
+        && p.appId is string && p.appId == 'exam-duty-roster-manager'
+        && p.language in ['en', 'bn']
+        && p.conflictPolicy in ['warn', 'block']
+        && p.institution is map && p.institution.size() <= 10
+        && p.activeExamId is string && p.activeExamId.size() <= 128
+        && p.exams is list && p.exams.size() <= 200
+        && (p.exams.size() == 0 || p.exams[0] is map)
+        && p.rooms is list && p.rooms.size() <= 200
+        && (p.rooms.size() == 0 || p.rooms[0] is map)
+        && p.teachers is list && p.teachers.size() <= 300
+        && (p.teachers.size() == 0 || p.teachers[0] is map)
+        && p.assignments is list && p.assignments.size() <= 2000
+        && (p.assignments.size() == 0 || p.assignments[0] is map)
+        && p.updatedAt is string && p.updatedAt.size() <= 64;
+    }
+
+    function isValidQuestionsPayload(p) {
+      return p.keys().hasAll(['activePaperId', 'papers'])
+        && p.keys().hasOnly(['activePaperId', 'papers'])
+        && p.activePaperId is string && p.activePaperId.size() <= 128
+        && p.papers is list && p.papers.size() <= 200
+        && (p.papers.size() == 0 || p.papers[0] is map);
+    }
+
+    function isValidGradesFeesPayload(p) {
+      return p.keys().hasAll(['termName', 'feeCycleLabel', 'subjects', 'students'])
+        && p.keys().hasOnly(['termName', 'feeCycleLabel', 'classes', 'subjects', 'students'])
+        && p.termName is string && p.termName.size() <= 160
+        && p.feeCycleLabel is string && p.feeCycleLabel.size() <= 100
+        && (
+          !('classes' in p)
+          || (p.classes is list && p.classes.size() <= 100 && (p.classes.size() == 0 || p.classes[0] is map))
+        )
+        && p.subjects is list && p.subjects.size() <= 50
+        && (p.subjects.size() == 0 || p.subjects[0] is map)
+        && p.students is list && p.students.size() <= 1000
+        && (p.students.size() == 0 || p.students[0] is map);
+    }
+
+    function isValidSettingsPayload(p) {
+      return p.keys().hasAll([
+          'institution',
+          'teacherName',
+          'language',
+          'theme',
+          'soundAlerts',
+          'academicSession',
+          'customPickerNames'
+        ])
+        && p.keys().hasOnly([
+          'institution',
+          'teacherName',
+          'language',
+          'theme',
+          'soundAlerts',
+          'academicSession',
+          'customPickerNames'
+        ])
+        && p.institution is string && p.institution.size() <= 160
+        && p.teacherName is string && p.teacherName.size() <= 120
+        && p.language in ['en', 'bn']
+        && p.theme in ['light', 'dark']
+        && p.soundAlerts is bool
+        && p.academicSession is string && p.academicSession.size() <= 40
+        && p.customPickerNames is list && p.customPickerNames.size() <= 500
+        && (p.customPickerNames.size() == 0 || p.customPickerNames[0] is string);
+    }
+
+    function isValidNamespacePayload(namespaceId, p) {
+      return p is map
+        && (
+          (namespaceId == 'lessons' && isValidLessonsPayload(p))
+          || (namespaceId == 'attendance' && isValidAttendancePayload(p))
+          || (namespaceId == 'exam_duties' && isValidExamDutiesPayload(p))
+          || (namespaceId == 'questions' && isValidQuestionsPayload(p))
+          || (namespaceId == 'grades_fees' && isValidGradesFeesPayload(p))
+          || (namespaceId == 'settings' && isValidSettingsPayload(p))
+        );
+    }
+
+    // --- Validation Blueprints (Phase 4) ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'institution', 'language', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'institution', 'photoURL', 'language', 'theme', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidEmail(data.email)
+        && data.institution is string && data.institution.size() <= 160
+        && isValidOptionalPhotoURL(data)
+        && data.language in ['en', 'bn']
+        && data.theme in ['light', 'dark']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNamespaceDoc(data, userId, namespaceId) {
+      return data.keys().hasAll(['ownerId', 'namespace', 'schemaVersion', 'payload', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'namespace', 'schemaVersion', 'payload', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isAllowedNamespace(namespaceId)
+        && data.namespace == namespaceId
+        && data.schemaVersion is int && data.schemaVersion == 1
+        && isValidNamespacePayload(namespaceId, data.payload)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionPaper(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'subject', 'className', 'layout', 'language', 'paper', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'subject', 'className', 'layout', 'language', 'paper', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.subject is string && data.subject.size() <= 100
+        && data.className is string && data.className.size() <= 80
+        && data.layout in ['1-col', '2-col']
+        && data.language in ['bn', 'en']
+        && data.paper is map
+        && data.paper.size() <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssistantChat(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'moduleContext', 'messages', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'moduleContext', 'messages', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.moduleContext in ['dashboard', 'lessons', 'exam_duties', 'questions', 'grades_fees', 'tools', 'account']
+        && data.messages is list && data.messages.size() <= 80
+        && (data.messages.size() == 0 || (data.messages[0] is map && data.messages[data.messages.size() - 1] is map))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules (Auth -> Static Validation -> Relational Check) ---
+
+    // Private teacher profile (PII strictly verified-owner only, zero listing, immutable email/uid/createdAt)
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidUserProfile(incoming(), userId)
+        && isVerifiedOwner(userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'institution', 'photoURL', 'language', 'theme', 'updatedAt']);
+
+      allow delete: if false;
+
+      // Five strictly validated toolkit namespaces per verified teacher
+      match /namespaces/{namespaceId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(namespaceId)
+          && isAllowedNamespace(namespaceId);
+
+        allow list: if isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(namespaceId)
+          && isValidNamespaceDoc(incoming(), userId, namespaceId)
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isValidNamespaceDoc(incoming(), userId, namespaceId)
+          && isVerifiedOwner(userId)
+          && isValidId(namespaceId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().namespace == existing().namespace
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['schemaVersion', 'payload', 'updatedAt'])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(namespaceId)
+          && isAllowedNamespace(namespaceId);
+      }
+
+      // Individual question paper drafts per verified teacher
+      match /question_papers/{paperId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(paperId);
+
+        allow list: if isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(paperId)
+          && isValidQuestionPaper(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isValidQuestionPaper(incoming(), userId)
+          && isVerifiedOwner(userId)
+          && isValidId(paperId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'className', 'layout', 'language', 'paper', 'updatedAt'])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(paperId);
+      }
+
+      // Private Gemini Assistant chat history per verified teacher
+      match /assistant_chats/{chatId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(chatId);
+
+        allow list: if isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(chatId)
+          && isValidAssistantChat(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isValidAssistantChat(incoming(), userId)
+          && isVerifiedOwner(userId)
+          && isValidId(chatId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'moduleContext', 'messages', 'updatedAt'])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(chatId);
+      }
+    }
+  }
+}
