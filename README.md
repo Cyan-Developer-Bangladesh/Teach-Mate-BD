@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/teachmate-bd-logo.png" alt="TeachMate BD Logo" width="460" style="border-radius: 14px; max-width: 100%;" />
-
-<br />
+<img src="Gemini_Generated_Image_a9c80f45541717d2.jpeg" alt="TeachMate BD Logo" width="460" style="border-radius: 14px; max-width: 100%;" /> 
 
 # TeachMate BD
 ### **All-in-One Teacher Toolkit**
